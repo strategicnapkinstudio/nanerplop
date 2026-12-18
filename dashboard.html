@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana Basket Challenge — Streamer Dashboard</title>
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <main class="controls-col">
+      <header class="topbar">
+        <div class="brand-head">
+          <div class="brand-logo">🍌</div>
+          <div>
+            <h1>Banana Basket Challenge</h1>
+            <p>TikFinity WebSocket Control Center &amp; White-Label Builder</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn" id="openStageLink" href="index.html" target="_blank">Open 9:16 Stage ↗</a>
+          <button class="btn btn-accent" id="btnCopyObsTop" type="button">Copy OBS / LIVE URL</button>
+        </div>
+      </header>
+
+      <nav class="nav-tabs" id="navTabs">
+        <button type="button" data-tab="live" class="active">Live &amp; Simulator</button>
+        <button type="button" data-tab="appearance">Appearance &amp; White-Label</button>
+        <button type="button" data-tab="gameplay">Gameplay &amp; Gifts</button>
+        <button type="button" data-tab="setup">OBS Setup &amp; Presets</button>
+      </nav>
+
+      <!-- TAB 1: LIVE & SIMULATOR -->
+      <section class="tab-pane active" data-pane="live">
+        <div class="card">
+          <h2>TikFinity WebSocket Connection</h2>
+          <div class="ws-row">
+            <input id="wsUrlInput" type="text" placeholder="ws://localhost:21213/" />
+            <button class="btn btn-accent" id="btnConnectWs" type="button">Connect</button>
+            <button class="btn" id="btnDisconnectWs" type="button">Disconnect</button>
+            <div class="status-pill">
+              <span class="status-dot" id="wsDot"></span>
+              <span id="wsStatusText">Disconnected</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 18px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkAutoConnect" />
+              Auto-connect Stage on load
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkHideConnBadge" />
+              Hide connection dot on Stage once connected
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Remote Control (Main PC / Phone &rarr; Laptop)</h2>
+          <p style="margin:0 0 12px; font-size:12px; color:#cbd5e1;">
+            Control your streaming laptop&apos;s OBS / TikTok LIVE Studio stage in real time from another device. Copy the generated Stage URL (with your secret room key) into your laptop&apos;s Browser Source.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkRemoteEnabled" />
+              Enable Live Remote Control
+            </label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <div class="status-pill">
+                <span class="status-dot" id="remoteRelayDot"></span>
+                <span id="remoteRelayStatus">Relay: Off</span>
+              </div>
+              <div class="status-pill" id="remoteStageBadge">
+                <span id="remoteStageStatus">Stage: Not detected yet</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="inpRemoteKey">Secret Room Key (keep private)</label>
+              <div class="key-row">
+                <input id="inpRemoteKey" type="password" maxlength="48" autocomplete="off" />
+                <button class="btn" id="btnToggleKeyVis" type="button">Show</button>
+                <button class="btn" id="btnCopyRemoteKey" type="button">Copy Key</button>
+                <button class="btn" id="btnNewRemoteKey" type="button">New Key</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="inpRemoteRelay">Relay Server URL</label>
+              <input id="inpRemoteRelay" type="text" placeholder="https://ntfy.sh" />
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn" id="btnPingStage" type="button">📡 Ping Laptop Stage</button>
+            <button class="btn btn-accent" id="btnPushConfig" type="button">⬆ Push Full Config Now</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Instant Test Drops &amp; Controls</h2>
+          <div class="test-btn-grid">
+            <button class="btn" type="button" data-spawn-tier="mini">🍌 Mini (Free)</button>
+            <button class="btn" type="button" data-spawn-tier="common">🌹 Rose (1c)</button>
+            <button class="btn" type="button" data-spawn-tier="rare">🐼 Panda (10c)</button>
+            <button class="btn" type="button" data-spawn-tier="epic">🎆 Firework (100c)</button>
+            <button class="btn" type="button" data-spawn-tier="legendary">🌌 Galaxy (1000c)</button>
+            <button class="btn" type="button" id="btnTestLikes">❤️ +10 Likes</button>
+            <button class="btn" type="button" id="btnTestFollow">💚 Test Follow</button>
+            <button class="btn" type="button" id="btnTestFever">🔥 Trigger Fever</button>
+            <button class="btn btn-accent" type="button" id="btnToggleSim">▶ Start Auto-Sim Demo</button>
+            <button class="btn" type="button" id="btnEndRound">🏁 Finish Round Now</button>
+            <button class="btn btn-danger" type="button" id="btnResetRound">↺ Reset Scores</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Live Event Feed</h2>
+          <div class="event-log" id="eventLog">
+            <div class="log-empty">Connect TikFinity or click a test button to see events...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: APPEARANCE & WHITE-LABEL -->
+      <section class="tab-pane" data-pane="appearance">
+        <div class="card">
+          <h2>Stage Theme</h2>
+          <div class="theme-cards" id="themeCards">
+            <button type="button" class="theme-card" data-theme="tropical">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#160d2e,#3c1e4a,#fbbf24);"></div>
+              <strong>Tropical Sunset</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme="neon">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#070718,#1a0b38,#22d3ee);"></div>
+              <strong>Neon Arcade</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme="casino">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#071c15,#0d2e22,#facc15);"></div>
+              <strong>Golden Rush</strong>
+            </button>
+            <button type="button" class="theme-card" data-theme="custom">
+              <div class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#334155,#f472b6);"></div>
+              <strong>Custom White-Label</strong>
+            </button>
+          </div>
+
+          <div id="customColorBox" class="grid-3" style="display:none; margin-top:10px;">
+            <div class="field">
+              <label for="colBgTop">Sky Top</label>
+              <input type="color" id="colBgTop" />
+            </div>
+            <div class="field">
+              <label for="colBgBottom">Sky Bottom</label>
+              <input type="color" id="colBgBottom" />
+            </div>
+            <div class="field">
+              <label for="colAccent">Accent / HUD</label>
+              <input type="color" id="colAccent" />
+            </div>
+            <div class="field">
+              <label for="colBasket1">Basket Light</label>
+              <input type="color" id="colBasket1" />
+            </div>
+            <div class="field">
+              <label for="colBasket2">Basket Dark</label>
+              <input type="color" id="colBasket2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Branding &amp; Audio</h2>
+          <div class="grid-2">
+            <div class="field">
+              <label for="inpTitle">Game Title</label>
+              <input type="text" id="inpTitle" maxlength="36" />
+            </div>
+            <div class="field">
+              <label for="inpSubtitle">Bottom CTA Banner</label>
+              <input type="text" id="inpSubtitle" maxlength="56" />
+            </div>
+            <div class="field">
+              <label for="inpWatermark">Corner Watermark (optional)</label>
+              <input type="text" id="inpWatermark" maxlength="40" placeholder="e.g. @YourBrand" />
+            </div>
+            <div class="field">
+              <label for="rngVolume">Arcade SFX Volume (<span id="volLabel">65%</span>)</label>
+              <div style="display:flex; align-items:center; gap:10px; padding-top:4px;">
+                <input type="checkbox" id="chkSound" />
+                <input type="range" id="rngVolume" min="0" max="100" style="flex:1;" />
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkLowPower" />
+              Low-Power Laptop Mode (30 FPS cap, 1&times; render scale, fewer background motes)
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GAMEPLAY & GIFTS -->
+      <section class="tab-pane" data-pane="gameplay">
+        <div class="card">
+          <h2>Physics, Rounds &amp; Fever Mode</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="numRoundSec">Round Length (sec, 0 = endless)</label>
+              <input type="number" id="numRoundSec" min="0" max="3600" />
+            </div>
+            <div class="field">
+              <label for="numBasketSpeed">Basket Speed (px/s)</label>
+              <input type="number" id="numBasketSpeed" min="80" max="620" />
+            </div>
+            <div class="field">
+              <label for="numBasketWidth">Basket Width (px)</label>
+              <input type="number" id="numBasketWidth" min="140" max="360" />
+            </div>
+            <div class="field">
+              <label for="numRimBonus">Rim-Shot Bonus (%)</label>
+              <input type="number" id="numRimBonus" min="0" max="200" />
+            </div>
+            <div class="field">
+              <label for="numFeverThresh">Fever Threshold</label>
+              <input type="number" id="numFeverThresh" min="20" max="500" />
+            </div>
+            <div class="field">
+              <label for="numFeverDur">Fever Duration (sec)</label>
+              <input type="number" id="numFeverDur" min="5" max="60" />
+            </div>
+          </div>
+          <div style="margin-top: 14px; display:flex; flex-wrap:wrap; gap:18px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkFeverEnabled" />
+              Enable 2× Fever Mode
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkDropGuide" />
+              Show Center Drop Guide Line
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Free Viewer Engagement</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label class="checkbox-row" style="margin-bottom:4px;">
+                <input type="checkbox" id="chkLikesEnabled" />
+                Likes Drop Mini-Bananas
+              </label>
+              <input type="number" id="numLikesPerDrop" min="1" max="200" title="Likes required per drop" />
+            </div>
+            <div class="field">
+              <label class="checkbox-row" style="margin-bottom:4px;">
+                <input type="checkbox" id="chkCommentEnabled" />
+                Chat Keyword Drop (* = any)
+              </label>
+              <input type="text" id="inpCommentKw" maxlength="24" />
+            </div>
+            <div class="field">
+              <label for="numCommentCd">Chat Cooldown (sec/user)</label>
+              <input type="number" id="numCommentCd" min="1" max="120" />
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkFollowEnabled" />
+              New Followers Boost Fever Meter
+            </label>
+            <div class="field" style="width:160px;">
+              <input type="number" id="numFollowBoost" min="0" max="100" title="Fever points per follow" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Gift Tiers &amp; Homing Rules</h2>
+          <table class="tiers-table">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Display Name</th>
+                <th>Min Coins</th>
+                <th>Points</th>
+                <th>Homing</th>
+              </tr>
+            </thead>
+            <tbody id="tiersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: OBS SETUP & PRESETS -->
+      <section class="tab-pane" data-pane="setup">
+        <div class="card">
+          <h2>Shareable OBS / TikTok LIVE Studio URL</h2>
+          <p style="margin:0 0 10px; font-size:13px; color:#cbd5e1;">
+            Every custom theme, title, watermark, and gift rule is packed into this URL so you can drop it straight into TikTok LIVE Studio or OBS without copying config files.
+          </p>
+          <div class="obs-url-box" id="obsUrlBox">index.html</div>
+          <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn btn-accent" id="btnCopyObs" type="button">Copy Stage URL</button>
+            <button class="btn" id="btnExportJson" type="button">Export JSON Preset</button>
+            <label class="btn" style="cursor:pointer;">
+              Import JSON Preset
+              <input type="file" id="inpImportJson" accept=".json,application/json" style="display:none;" />
+            </label>
+            <button class="btn btn-danger" id="btnResetDefaults" type="button">Reset All Defaults</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4-Step 24/7 TikTok Live Setup</h2>
+          <ol class="setup-steps">
+            <li>Open <strong>TikFinity Desktop</strong>, connect your TikTok account, and confirm <strong>WebSocket Server</strong> is enabled on port <code>21213</code>.</li>
+            <li>In <strong>TikTok LIVE Studio</strong> or <strong>OBS</strong>, set your canvas to vertical <strong>1080 × 1920</strong>.</li>
+            <li>Add a <strong>Browser Source</strong> (or Link) pointing to <code>index.html</code> (or paste the copied URL above) with width <code>1080</code> and height <code>1920</code>.</li>
+            <li>Test your gifts with <strong>Start Auto-Sim Demo</strong> first—once live, TikFinity automatically triggers drops, avatars, Fever Mode, and 24/7 auto-looping rounds!</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <aside class="preview-col">
+      <div class="preview-header">
+        <span>LIVE 9:16 STAGE PREVIEW</span>
+        <button class="btn" id="btnReloadPreview" type="button" style="padding:5px 10px; font-size:11px;">Reload Preview</button>
+      </div>
+      <div class="phone-frame">
+        <iframe id="previewFrame" src="index.html?embedded=1&mute=1" title="9:16 Stage Preview"></iframe>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script src="js/config.js"></script>
+  <script src="js/tikfinity.js"></script>
+  <script src="js/remote.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

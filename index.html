@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana Basket Challenge — TikTok Live Stage</title>
+  <link rel="stylesheet" href="css/stage.css" />
+</head>
+<body>
+  <div id="viewportWrap">
+    <div id="stageScaler">
+      <canvas id="stageCanvas"></canvas>
+
+      <div id="hudLayer">
+        <div class="top-header">
+          <div class="title-row">
+            <div class="brand-pill">
+              <span class="conn-dot" id="connDot" title="TikFinity Status"></span>
+              <span class="brand-title" id="brandTitle">BANANA BASKET</span>
+            </div>
+            <div class="timer-pill" id="timerPill">
+              <span id="roundLabel">R1</span>
+              <span>•</span>
+              <span id="timerValue">03:00</span>
+            </div>
+          </div>
+
+          <div class="fever-wrap">
+            <div class="fever-bar-outer" id="feverOuter">
+              <div class="fever-bar-fill" id="feverFill"></div>
+              <div class="fever-label" id="feverLabel">FEVER METER 0%</div>
+            </div>
+            <div class="king-pill" id="kingPill" style="display:none;">
+              <span>👑</span>
+              <span id="kingName">King</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panels-row">
+          <div class="hud-card gift-guide">
+            <div class="card-heading">Gift Points</div>
+            <div id="giftGuideList"></div>
+            <div class="free-hint" id="freeHint">❤️ 10 Likes or chat "drop" = Mini Banana</div>
+          </div>
+
+          <div class="hud-card leaderboard-card">
+            <div class="card-heading">Top Catchers</div>
+            <div id="leaderboardList" class="empty-lb">Waiting for drops...</div>
+            <div id="chaseCallout" class="chase-callout" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="stage-cta-bar">
+          <div class="cta-main" id="ctaMain">SEND A GIFT TO DROP!</div>
+          <div class="cta-sub" id="ctaSub">Rim Shot +25% • 2× Fever</div>
+        </div>
+
+        <div class="watermark-tag" id="watermarkTag" style="display:none;"></div>
+
+        <div class="winner-overlay" id="winnerOverlay">
+          <div class="winner-card">
+            <div class="winner-crown">👑</div>
+            <div class="winner-title">ROUND CHAMPION!</div>
+            <div class="winner-name" id="winnerName">Viewer</div>
+            <div class="winner-score" id="winnerScore">0 pts</div>
+            <div class="winner-next" id="winnerNext">Next round starting soon...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="gearBtn" type="button" title="Toggle Controls (T)">⚙ Controls (T)</button>
+
+  <div id="quickDrawer">
+    <div class="drawer-header">
+      <div class="drawer-title">Banana Basket Controls</div>
+      <button class="drawer-close" id="drawerClose" type="button">×</button>
+    </div>
+
+    <div class="drawer-tabs" id="drawerTabs">
+      <button type="button" data-tab="test" class="active">Test & Sim</button>
+      <button type="button" data-tab="live">TikFinity</button>
+      <button type="button" data-tab="style">Style</button>
+    </div>
+
+    <div class="drawer-pane active" data-pane="test">
+      <div class="btn-grid">
+        <button type="button" data-drop-tier="mini">Mini (Free)</button>
+        <button type="button" data-drop-tier="common">Rose (1c)</button>
+        <button type="button" data-drop-tier="rare">Panda (10c)</button>
+        <button type="button" data-drop-tier="epic">Firework (100c)</button>
+        <button type="button" data-drop-tier="legendary">Galaxy (1000c)</button>
+        <button type="button" id="btnLikeBurst">❤️ +10 Likes</button>
+        <button type="button" id="btnFollowTest">💚 Test Follow</button>
+        <button type="button" id="btnFeverTest">🔥 2× Fever</button>
+        <button type="button" id="btnSimToggle" class="btn-primary">▶ Auto-Sim Demo</button>
+        <button type="button" id="btnResetScores">Reset Round</button>
+      </div>
+      <div style="margin-top:8px;">
+        <a class="action-btn" href="dashboard.html" target="_blank" style="display:block;">Open Full Streamer Dashboard ↗</a>
+      </div>
+      <div class="drawer-help">
+        Keys: 1–5 spawn tiers • L like • F follow • D auto-sim • R reset • M mute • T toggle menu
+      </div>
+    </div>
+
+    <div class="drawer-pane" data-pane="live">
+      <div class="status-line" id="drawerConnStatus">Status: Disconnected</div>
+      <div class="status-line" id="drawerRemoteStatus">Remote: Off</div>
+      <div class="field-group">
+        <label for="quickWsUrl">TikFinity WebSocket URL</label>
+        <input id="quickWsUrl" type="text" value="ws://localhost:21213/" />
+      </div>
+      <div class="btn-grid">
+        <button type="button" id="btnWsConnect" class="btn-primary">Connect</button>
+        <button type="button" id="btnWsDisconnect">Disconnect</button>
+      </div>
+      <div class="drawer-help">
+        In TikFinity Desktop, keep WebSocket enabled on port 21213. Events auto-trigger drops!
+      </div>
+    </div>
+
+    <div class="drawer-pane" data-pane="style">
+      <div class="field-group">
+        <label for="quickTheme">Theme</label>
+        <select id="quickTheme">
+          <option value="tropical">Tropical Sunset</option>
+          <option value="neon">Neon Arcade</option>
+          <option value="casino">Golden Rush</option>
+          <option value="custom">Custom White-Label</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="quickTitle">Stage Title</label>
+        <input id="quickTitle" type="text" maxlength="36" />
+      </div>
+      <div class="field-group">
+        <label for="quickMute">Audio SFX</label>
+        <select id="quickMute">
+          <option value="on">Sound On</option>
+          <option value="off">Muted</option>
+        </select>
+      </div>
+      <a class="action-btn btn-primary" href="dashboard.html" target="_blank" style="display:block;">Customize Everything in Dashboard ↗</a>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/tikfinity.js"></script>
+  <script src="js/remote.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
